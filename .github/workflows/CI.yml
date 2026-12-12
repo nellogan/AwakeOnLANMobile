@@ -20,7 +20,7 @@ jobs:
 
       - name: Download npm packages
         run: |
-          npm install
+          npm ci
 
       - name: Set up JDK
         uses: actions/setup-java@v6
