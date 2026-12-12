@@ -1,13 +1,21 @@
-# AwakeOnLANMobile
+<h1 align="center">AwakeOnLANMobile</h1>
 
-[![CI](https://github.com/nellogan/AwakeOnLANMobile/actions/workflows/CI.yml/badge.svg)](https://github.com/nellogan/AwakeOnLANMobile/actions/workflows/CI.yml)
-[![CD](https://github.com/nellogan/AwakeOnLANMobile/actions/workflows/CD.yml/badge.svg)](https://github.com/nellogan/AwakeOnLANMobile/actions/workflows/CD.yml)
-[![Release Version](https://img.shields.io/github/v/release/nellogan/awakeonlanmobile?sort=semver)](https://github.com/nellogan/AwakeOnLANMobile/releases)
+<p align="center">
+  <a href="https://github.com/nellogan/AwakeOnLANMobile/actions/workflows/CI.yml"><img src="https://github.com/nellogan/AwakeOnLANMobile/actions/workflows/CI.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/nellogan/AwakeOnLANMobile/actions/workflows/CD.yml"><img src="https://github.com/nellogan/AwakeOnLANMobile/actions/workflows/CD.yml/badge.svg" alt="CD" /></a>
+  <a href="https://github.com/nellogan/AwakeOnLANMobile/releases"><img src="https://img.shields.io/github/v/release/nellogan/AwakeOnLANMobile?sort=semver" alt="Release Version" /></a>
+  <br />
+  <img src="https://img.shields.io/badge/Android-3DDC84?logo=android&logoColor=white" alt="Android" />
+  <img src="https://img.shields.io/badge/React_Native-%2320232a.svg?logo=react&logoColor=%2361DAFB" alt="React Native" />
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=fff" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/C++-%2300599C.svg?logo=c%2B%2B&logoColor=white" alt="C++" />
+</p>
 
-[![Android](https://img.shields.io/badge/Android-3DDC84?logo=android&logoColor=white)](#)
-[![React Native](https://img.shields.io/badge/React_Native-%2320232a.svg?logo=react&logoColor=%2361DAFB)](#)
-[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=fff)](#)
-[![C++](https://img.shields.io/badge/C++-%2300599C.svg?logo=c%2B%2B&logoColor=white)](#)
+<p align="center">
+  <a href="https://f-droid.org/packages/com.awakeonlanmobile/">
+    <img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="80" />
+  </a>
+</p>
 
 ## Overview
 
@@ -29,7 +37,11 @@ These are Linux commandline utilities that can be used in lieu of this applicati
 
 ## Demo Video
 
-[awakeonlanmobile_demo.webm](https://github.com/user-attachments/assets/04d7949e-2e7e-445c-bb2a-33e31e8d2d00)
+<div align="center">
+
+[demo.webm](https://github.com/user-attachments/assets/04d7949e-2e7e-445c-bb2a-33e31e8d2d00)
+
+</div>
 
 ## Prerequisites
 
@@ -40,44 +52,64 @@ NOTE: You can directly install the release .apk file if downloaded and opened wi
 
 ## Installation
 
-### Install release .apk file directly on android device
+### F-Droid
+Install from [F-Droid](https://f-droid.org/packages/com.awakeonlanmobile/) for automatic updates.
 
-1. Download the appropriate architecture .apk file from the latest release from this link: [Releases](https://github.com/nellogan/AwakeOnLANMobile/releases)
-2. Tap the .apk file and follow the prompts
+### Direct APK (Android Device)
+1. Download the appropriate architecture `.apk` file (such as `arm64-v8a`) from the latest [Releases](https://github.com/nellogan/awakeonlanmobile/releases).
+2. Tap the `.apk` file and follow the prompts.
 
-### Install release .apk file to your computer then use adb to install on android device
+### ADB (From Computer)
+1. Download the appropriate architecture `.apk` file from [Releases](https://github.com/nellogan/awakeonlanmobile/releases).
+2. Substitute for the appropriate ABI and version:
+   ```bash
+   adb install awakeonlanmobile-${abi}-${variant.versionName}.apk
+   ```
 
-1. Download the appropriate architecture .apk file
-2. Substitute for appropriate abi and architecture: `adb install awakeonlanmobile-${abi}-${variant.versionName}.apk`
+### Build from Source
+1. Clone this repository:
+   ```bash
+   git clone https://github.com/nellogan/awakeonlanmobile.git
+   ```
+2. Navigate into the project directory:
+   ```bash
+   cd awakeonlanmobile
+   ```
+3. Install dependencies:
+   ```bash
+   npm install
+   ```
 
-### Build from source and install:
+#### For a development build
+1. Start the Metro Bundler:
+   ```bash
+   npx react-native start
+   ```
+2. Open another terminal and run:
+   ```bash
+   npx react-native run-android
+   ```
 
-1. Clone this repository: `git clone https://github.com/nellogan/awakeonlanmobile.git`
-2. Navigate into the project directory: `cd awakeonlanmobile`
-3. Install dependencies: `npm install` or `yarn install`
+#### For a release build
+> **Note:** `.apk` files must be signed even if directly installed with `adb install`. For reproducible builds matching the CD pipeline, see [`.github/workflows/CD.yml`](.github/workflows/CD.yml) for running codegen and `repro_build_patch.sh` before `assembleRelease`.
 
-#### For a development build:
-
-4. Start the Metro Bundler: `npx react-native start` or `yarn react-native start`
-5. Open another terminal and run: `npx react-native run-android` or `yarn react-native run-android`
-
-#### For a release build (NOTE: .apk files must be signed even if directly installed with `adb install`):
-
-5. Create a keystore: `keytool -genkey -v -keystore /full/path/to/keystorename.keystore -alias alias -keyalg RSA -keysize 4096 -validity 10000`
-6. Source the environment variables:
-
-   `source <(echo "export RELEASE_STORE_FILE=/full/path/to/keystorename.keystore"; echo "export RELEASE_STORE_PASSWORD=password"; echo "export RELEASE_KEY_ALIAS=alias"; echo "export RELEASE_KEY_PASSWORD=password")`
-
-7. Build: `npx react-native build-android --mode=release` or `yarn react-native build-android --mode=release`
-8. Assemble .apk files: `cd android && ./gradlew assembleRelease`
-9. Install the appropriate .apk file: `adb install app/build/outputs/apk/release/awakeonlanmobile-${abi}-${variant.versionName}.apk`
+1. Create a keystore:
+   ```bash
+   keytool -genkey -v -keystore /full/path/to/keystorename.keystore -alias alias -keyalg RSA -keysize 4096 -validity 10000
+   ```
+2. Source the environment variables:
+   ```bash
+   source <(echo "export RELEASE_STORE_FILE=/full/path/to/keystorename.keystore"; echo "export RELEASE_STORE_PASSWORD=password"; echo "export RELEASE_KEY_ALIAS=alias"; echo "export RELEASE_KEY_PASSWORD=password")
+   ```
+3. Assemble `.apk` files:
+   ```bash
+   cd android && ./gradlew assembleRelease
+   ```
+4. Install the appropriate `.apk` file:
+   ```bash
+   adb install app/build/outputs/apk/release/awakeonlanmobile-${abi}-${variant.versionName}.apk
+   ```
 
 ## License
 
 This project is licensed under the [GPLv3 License](./LICENSE).
-
-## Future Development
-
-- The application is intended to be uploaded to F-Droid in the future.
-- Considering adding iOS support in the future.
-- Stay tuned for updates!
