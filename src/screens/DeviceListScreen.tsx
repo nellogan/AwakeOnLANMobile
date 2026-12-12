@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { SafeAreaView, Text, StatusBar } from 'react-native';
+import { Text, StatusBar } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { DeviceType } from '../types/device.ts';
 import { useDeviceContext } from '../contexts/DeviceContext';
 import { DeviceFlatList } from '../components/DeviceFlatList';
