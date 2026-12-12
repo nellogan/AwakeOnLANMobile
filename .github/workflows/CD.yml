@@ -22,14 +22,26 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Download npm packages
+        run: |
+          npm ci
+
+      - name: Format check Typescript/Javscript files
+        run: |
+          npm run format:check
+
+      - name: Typecheck Typescript files
+        run: |
+          npm run typecheck
+
+      - name: Lint check Typescript/Javscript files
+        run: |
+          npm run lint
+
       - name: Install OpenJDK 17
         run: |
           sudo apt-get update
           sudo apt-get install -y openjdk-17-jdk
-
-      - name: Download npm packages
-        run: |
-          npm ci
 
       - name: Decode keystore file
         run: |

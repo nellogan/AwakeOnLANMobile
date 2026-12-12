@@ -22,6 +22,18 @@ jobs:
         run: |
           npm ci
 
+      - name: Format check Typescript/Javscript files
+        run: |
+          npm run format:check
+
+      - name: Typecheck Typescript files
+        run: |
+          npm run typecheck
+
+      - name: Lint check Typescript/Javscript files
+        run: |
+          npm run lint
+
       - name: Set up JDK
         uses: actions/setup-java@v6
         with:
@@ -36,5 +48,5 @@ jobs:
 
       - name: Build
         run: |
-          npx react-native build-android --mode=debug # this step is needed for code generation of the C++ turbo module 
+          npx react-native build-android --mode=debug
           cd android && ./gradlew assembleDebug

@@ -1,16 +1,12 @@
 import { View, Text, StatusBar, StyleSheet, Platform } from 'react-native';
-import { CustomButton } from '../components/CustomButton';
-import { useTheme } from '../contexts/ThemeContext';
-import { fonts, getColors, Colors } from '../styles/base';
-
-interface Fonts {
-  largeFontSize: number;
-}
+import { CustomButton } from '@/components/CustomButton';
+import { useTheme } from '@/contexts/ThemeContext';
+import { fonts, useColors, Colors } from '@/styles/base';
 
 const useCustomHeaderStyles = () => {
-  const colors: Colors = getColors();
+  const colors: Colors = useColors();
 
-  return StyleSheet.create({
+  const styles = StyleSheet.create({
     header: {
       paddingTop: Platform.OS === 'ios' ? 44 : 24,
       height: Platform.OS === 'ios' ? 60 + 44 : 60 + 24,
@@ -31,7 +27,6 @@ const useCustomHeaderStyles = () => {
       backgroundColor: colors.background,
       color: colors.text,
     },
-    statusBarBackgroundColor: colors.primary,
     menuButton: {
       padding: 10,
     },
@@ -41,6 +36,10 @@ const useCustomHeaderStyles = () => {
       color: colors.text,
     },
   });
+
+  return {
+    styles,
+  };
 };
 
 interface CustomHeaderProps {
@@ -48,15 +47,12 @@ interface CustomHeaderProps {
 }
 
 export const CustomHeader = ({ onMenuPress }: CustomHeaderProps) => {
-  const styles = useCustomHeaderStyles();
+  const { styles } = useCustomHeaderStyles();
   const { isDarkMode } = useTheme();
 
   return (
     <View style={styles.header}>
-      <StatusBar
-        barStyle={isDarkMode ? 'light-content' : 'dark-content'}
-        backgroundColor={styles.statusBarBackgroundColor}
-      />
+      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
       <Text style={styles.headerTitle}>AwakeOnLANMobile</Text>
       <CustomButton
         title={'☰'}
