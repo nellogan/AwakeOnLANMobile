@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Alert } from 'react-native';
 import RNFS from 'react-native-fs';
-import { DeviceType, DeviceContextType } from '../types/device';
+import { DeviceType, DeviceContextType } from '@/types/device';
 
 const DeviceContext = createContext<DeviceContextType | undefined>(undefined);
 

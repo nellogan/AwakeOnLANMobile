@@ -7,20 +7,33 @@ on:
 
 jobs:
   debug-build:
+    environment: ci-approval
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
 
       - name: Download npm packages
         run: |
           npm ci
+
+      - name: Format check Typescript/Javscript files
+        run: |
+          npm run format:check
+
+      - name: Typecheck Typescript files
+        run: |
+          npm run typecheck
+
+      - name: Lint check Typescript/Javscript files
+        run: |
+          npm run lint
 
       - name: Set up JDK
         uses: actions/setup-java@v6
@@ -36,5 +49,5 @@ jobs:
 
       - name: Build
         run: |
-          npx react-native build-android --mode=debug # this step is needed for code generation of the C++ turbo module 
+          npx react-native build-android --mode=debug
           cd android && ./gradlew assembleDebug

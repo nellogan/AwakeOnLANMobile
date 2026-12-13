@@ -1,12 +1,12 @@
 import React from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useDeviceContext } from '../contexts/DeviceContext';
-import { DeviceForm } from '../components/DeviceForm';
-import { dynamicBaseStyles } from '../styles/base';
+import { useDeviceContext } from '@/contexts/DeviceContext';
+import { DeviceForm } from '@/components/DeviceForm';
+import { useBaseStyles } from '@/styles/base';
 
 export const AddDeviceScreen = () => {
   const { addDevice } = useDeviceContext();
-  const styles = dynamicBaseStyles();
+  const styles = useBaseStyles();
 
   return (
     <SafeAreaView style={styles.container}>

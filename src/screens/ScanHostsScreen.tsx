@@ -6,20 +6,22 @@ import {
   FlatList,
   ActivityIndicator,
   StyleSheet,
-  ViewStyle,
-  TextStyle,
   Keyboard,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { CustomButton } from '../components/CustomButton';
-import { CustomRadioButton } from '../components/CustomRadioButton';
-import { fonts, getColors, Colors, dynamicBaseStyles } from '../styles/base';
-import { dynamicDeviceFlatListStyles } from '../styles/flatList';
-import NativeModule from '../../specs/NativeModule';
+import { CustomButton } from '@/components/CustomButton';
+import { CustomRadioButton } from '@/components/CustomRadioButton';
+import { fonts, useColors, Colors, useBaseStyles } from '@/styles/base';
+import { useDeviceFlatListStyles } from '@/styles/flatList';
+import { nativeModuleService } from '@/services/nativeModule/nativeModule.service';
+import type {
+  ScanMode,
+  HostEntry,
+} from '@/services/nativeModule/nativeModule.types';
 
 interface ScanResult {
   host: string;
-  items: [string, string][];
+  items: HostEntry[];
 }
 
 interface RadioButtonStyle {
@@ -57,124 +59,24 @@ interface RadioButtonStyle {
   };
 }
 
-interface Styles {
-  baseContainer: ViewStyle;
-  input: TextStyle;
-  list: ViewStyle;
-  itemContainer: ViewStyle;
-  textContainer: ViewStyle;
-  text: TextStyle;
-  placeholderTextColor: string;
-  container: {
-    flex: number;
-    padding: number;
-    borderRadius: number;
-    backgroundColor: string;
-    width: string;
-  };
-  radioButtonStyle: RadioButtonStyle;
-  buttonContainer: {
-    paddingTop: number;
-    flexDirection: 'row';
-    justifyContent: 'space-evenly';
-  };
-  buttonText: {
-    fontSize: number;
-  };
-  scanButton: {
-    width: number;
-    backgroundColor: string;
-  };
-  clearResultsButtonActive: {
-    width: number;
-    backgroundColor: string;
-  };
-  clearResultsButtonDisabled: {
-    width: number;
-    backgroundColor: string;
-  };
-  inputError: {
-    borderColor: string;
-    borderWidth: number;
-  };
-  errorText: {
-    color: string;
-    fontSize: number;
-    fontWeight: string;
-    marginBottom: number;
-  };
-  spinner: {
-    marginTop: number;
-    color: string;
-  };
-  resultsHeader: {
-    fontSize: number;
-    color: string;
-    fontWeight: string;
-    marginTop: number;
-    marginBottom: number;
-  };
-  noResults: {
-    fontSize: number;
-    color: string;
-    textAlign: string;
-    marginTop: number;
-  };
-}
+const useDynamicStyles = () => {
+  const colors: Colors = useColors();
+  const baseStyles = useBaseStyles();
+  const flatListStyles = useDeviceFlatListStyles();
 
-const useDynamicStyles = (): Styles => {
-  const colors: Colors = getColors();
-  const baseStyles = dynamicBaseStyles();
-  const flatListStyles = dynamicDeviceFlatListStyles();
-
-  return StyleSheet.create({
+  const styles = StyleSheet.create({
     baseContainer: baseStyles.container,
     input: baseStyles.input,
     list: flatListStyles.list,
     itemContainer: flatListStyles.itemContainer,
     textContainer: flatListStyles.textContainer,
     text: flatListStyles.text,
-    placeholderTextColor: colors.placeholderText,
     container: {
       flex: 1,
       padding: 15,
       borderRadius: 8,
       backgroundColor: colors.background,
       width: '100%',
-    },
-    radioButtonStyle: {
-      radioGroup: {
-        flexDirection: 'row' as const,
-        justifyContent: 'space-around' as const,
-        marginVertical: 5,
-      },
-      radioContainer: {
-        flexDirection: 'row' as const,
-        alignItems: 'center' as const,
-      },
-      radioCircle: {
-        width: 24,
-        height: 24,
-        borderRadius: 12,
-        borderWidth: 2,
-        borderColor: colors.secondary,
-        alignItems: 'center' as const,
-        justifyContent: 'center' as const,
-        marginRight: 10,
-      },
-      radioSelected: {
-        backgroundColor: colors.primary,
-      },
-      radioInnerCircle: {
-        width: 12,
-        height: 12,
-        borderRadius: 6,
-        backgroundColor: colors.text,
-      },
-      radioText: {
-        fontSize: fonts.mediumFontSize,
-        color: colors.text,
-      },
     },
     buttonContainer: {
       paddingTop: 15,
@@ -228,21 +130,65 @@ const useDynamicStyles = (): Styles => {
       marginTop: 20,
     },
   });
+
+  const radioButtonStyle: RadioButtonStyle = {
+    radioGroup: {
+      flexDirection: 'row',
+      justifyContent: 'space-around',
+      marginVertical: 5,
+    },
+    radioContainer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    radioCircle: {
+      width: 24,
+      height: 24,
+      borderRadius: 12,
+      borderWidth: 2,
+      borderColor: colors.secondary,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: 10,
+    },
+    radioSelected: {
+      backgroundColor: colors.primary,
+    },
+    radioInnerCircle: {
+      width: 12,
+      height: 12,
+      borderRadius: 6,
+      backgroundColor: colors.text,
+    },
+    radioText: {
+      fontSize: fonts.mediumFontSize,
+      color: colors.text,
+    },
+  };
+
+  return {
+    styles,
+    placeholderTextColor: colors.placeholderText,
+    radioButtonStyle,
+  };
 };
 
 export const ScanHostsScreen = () => {
-  const radioOptions = ['Ping', 'TCP Connect'];
-  const [selectedOption, setSelectedOption] = useState<string>(radioOptions[0]);
+  const radioOptions: ScanMode[] = ['Ping', 'TCP Connect'];
+  const [selectedOption, setSelectedOption] = useState<ScanMode>(
+    radioOptions[0],
+  );
   const [inputValue, setInputValue] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [scanResult, setScanResult] = useState<ScanResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const styles = useDynamicStyles();
+  const { styles, placeholderTextColor, radioButtonStyle } = useDynamicStyles();
 
   const handleScanButtonPress = async (): Promise<void> => {
-    Keyboard.dismiss(); // Close the keyboard
-    if (!inputValue.trim()) {
+    Keyboard.dismiss();
+    const trimmedInput = inputValue.trim();
+    if (!trimmedInput) {
       setError('Enter a valid IP Address');
       return;
     }
@@ -250,13 +196,13 @@ export const ScanHostsScreen = () => {
     setIsLoading(true);
     setError(null);
     try {
-      const results: string[][] = await NativeModule.ScanHosts(
-        inputValue,
+      const results: HostEntry[] = await nativeModuleService.scanHosts(
+        trimmedInput,
         selectedOption,
       );
-      setScanResult({ host: inputValue, items: results });
+      setScanResult({ host: trimmedInput, items: results });
       setInputValue('');
-    } catch (error) {
+    } catch {
       setError('Invalid IP Address');
     } finally {
       setIsLoading(false);
@@ -268,7 +214,7 @@ export const ScanHostsScreen = () => {
     setError(null);
   };
 
-  const renderItem = ({ item }: { item: [string, string] }) => (
+  const renderItem = ({ item }: { item: HostEntry }) => (
     <View style={styles.itemContainer}>
       <View style={styles.textContainer}>
         <Text style={styles.text}>IP: {item[0]}</Text>
@@ -278,24 +224,26 @@ export const ScanHostsScreen = () => {
   );
 
   const isClearButtonActive: boolean =
-    scanResult?.items?.length > 0 && isLoading === false;
+    Boolean(scanResult?.items?.length) && !isLoading;
 
   return (
     <SafeAreaView style={styles.baseContainer}>
       <View style={styles.container}>
         <TextInput
-          style={[styles.input, error && styles.inputError]}
+          style={[styles.input, error ? styles.inputError : null]}
           value={inputValue}
           onChangeText={setInputValue}
           placeholder="IPv4 Address (e.g. 192.168.1.1/24)"
-          placeholderTextColor={styles.input.placeholderTextColor}
+          placeholderTextColor={placeholderTextColor}
         />
         {error && <Text style={styles.errorText}>{error}</Text>}
         <CustomRadioButton
           options={radioOptions}
           selectedOption={selectedOption}
-          setSelectedOption={setSelectedOption}
-          radioButtonStyle={styles.radioButtonStyle}
+          setSelectedOption={(value: string) =>
+            setSelectedOption(value as ScanMode)
+          }
+          radioButtonStyle={radioButtonStyle}
         />
         <View style={styles.buttonContainer}>
           <CustomButton
@@ -328,11 +276,11 @@ export const ScanHostsScreen = () => {
             <Text style={styles.resultsHeader}>
               Results for {scanResult.host}:
             </Text>
-            {scanResult.items?.length > 0 ? (
+            {scanResult.items.length > 0 ? (
               <FlatList
                 data={scanResult.items}
                 renderItem={renderItem}
-                keyExtractor={(item, index) => index.toString()}
+                keyExtractor={(_item, index) => index.toString()}
                 style={styles.list}
               />
             ) : (

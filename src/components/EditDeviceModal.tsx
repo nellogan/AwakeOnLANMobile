@@ -1,9 +1,9 @@
 import React from 'react';
 import { View, Modal } from 'react-native';
-import { useDeviceContext } from '../contexts/DeviceContext';
-import { DeviceForm } from './DeviceForm';
-import { dynamicBaseStyles } from '../styles/base';
-import { DeviceType } from '../types/device';
+import { useDeviceContext } from '@/contexts/DeviceContext';
+import { DeviceForm } from '@/components/DeviceForm';
+import { useBaseStyles } from '@/styles/base';
+import { DeviceType } from '@/types/device';
 
 interface EditDeviceModalProps {
   editingDevice: DeviceType | null;
@@ -14,8 +14,8 @@ export const EditDeviceModal = ({
   editingDevice,
   setEditingDevice,
 }: EditDeviceModalProps) => {
-  const { devices, updateDevice } = useDeviceContext();
-  const styles = dynamicBaseStyles();
+  const { updateDevice } = useDeviceContext();
+  const styles = useBaseStyles();
 
   return (
     <Modal

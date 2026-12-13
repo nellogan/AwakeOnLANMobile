@@ -8,18 +8,22 @@ import {
   Platform,
   Keyboard,
   StyleSheet,
+  ScrollViewInstance,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { DeviceType } from '../types/device';
-import { CustomButton } from '../components/CustomButton';
-import { fonts, getColors, Colors, dynamicBaseStyles } from '../styles/base';
-import NativeModule from '../../specs/NativeModule';
+import { DeviceType } from '@/types/device';
+import { CustomButton } from '@/components/CustomButton';
+import { fonts, useColors, Colors, useBaseStyles } from '@/styles/base';
+import { nativeModuleService } from '@/services/nativeModule/nativeModule.service';
 
-const dynamicDeviceFormStyles = () => {
-  const colors: Colors = getColors();
-  const baseStyles = dynamicBaseStyles();
+const useDeviceFormStyles = () => {
+  const colors: Colors = useColors();
+  const baseStyles = useBaseStyles();
+  const placeholderTextColor =
+    (baseStyles.input as { placeholderTextColor?: string })
+      .placeholderTextColor ?? colors.text;
 
-  return StyleSheet.create({
+  const styles = StyleSheet.create({
     input: baseStyles.input,
     title: baseStyles.title,
     buttonText: baseStyles.buttonText,
@@ -38,7 +42,7 @@ const dynamicDeviceFormStyles = () => {
     formContainer: {
       padding: 15,
       width: '100%',
-      maxWidth: 600, // Limit width on larger screens
+      maxWidth: 600,
     },
     label: {
       fontSize: fonts.mediumFontSize,
@@ -71,6 +75,8 @@ const dynamicDeviceFormStyles = () => {
       marginBottom: 10,
     },
   });
+
+  return { styles, placeholderTextColor };
 };
 
 interface DeviceFormProps {
@@ -94,8 +100,8 @@ export const DeviceForm = ({
   const [port, setPort] = useState<string>(initialDevice?.port || '');
   const [passwd, setPasswd] = useState<string>(initialDevice?.passwd || '');
   const [keyboardHeight, setKeyboardHeight] = useState(0);
-  const scrollViewRef = useRef<ScrollView>(null);
-  const styles = dynamicDeviceFormStyles();
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
+  const { styles, placeholderTextColor } = useDeviceFormStyles();
 
   // Reset scroll position when screen is focused
   useFocusEffect(
@@ -126,12 +132,13 @@ export const DeviceForm = ({
   }, []);
 
   const handleSubmit = () => {
-    if (!macAddr.trim()) {
+    const trimmedMac = macAddr.trim();
+    if (!trimmedMac) {
       setMacAddrError('MAC Address is required');
       return;
     }
 
-    const validMac = NativeModule.ValidMac(macAddr);
+    const validMac = nativeModuleService.isValidMac(trimmedMac);
     if (!validMac) {
       setMacAddrError(
         'Invalid MAC Address, valid: AB-CD-EF-01-23-45, abcdef012345, or ab:cd:ef:01:23:45',
@@ -140,22 +147,23 @@ export const DeviceForm = ({
       setMacAddrError(null);
     }
 
-    const validIp = NativeModule.ValidIp(ipAddr);
-    if (ipAddr && !validIp) {
+    const trimmedIp = ipAddr.trim();
+    const validIp = nativeModuleService.isValidIp(trimmedIp);
+    if (trimmedIp && !validIp) {
       setIpAddrError('Invalid IPv4 or IPv6 address');
     } else {
       setIpAddrError(null);
     }
 
-    if (!validMac || (ipAddr && !validIp)) {
+    if (!validMac || (trimmedIp && !validIp)) {
       return;
     }
 
     onSubmit({
       id: initialDevice?.id || Date.now().toString(),
       name: name.trim() || '',
-      macAddr: macAddr.trim(),
-      ipAddr: ipAddr.trim() || '',
+      macAddr: trimmedMac,
+      ipAddr: trimmedIp || '',
       port: port.trim() || '',
       passwd: passwd.trim() || '',
     });
@@ -213,7 +221,7 @@ export const DeviceForm = ({
           <Text style={styles.label}>Name (Optional)</Text>
           <TextInput
             style={styles.input}
-            placeholderTextColor={styles.input.placeholderTextColor}
+            placeholderTextColor={placeholderTextColor}
             value={name}
             onChangeText={setName}
             placeholder="Enter Name"
@@ -221,7 +229,7 @@ export const DeviceForm = ({
           <Text style={styles.label}>MAC Address (Required)</Text>
           <TextInput
             style={[styles.input, macAddrError && styles.errorInput]}
-            placeholderTextColor={styles.input.placeholderTextColor}
+            placeholderTextColor={placeholderTextColor}
             value={macAddr}
             onChangeText={setMacAddr}
             maxLength={17}
@@ -231,7 +239,7 @@ export const DeviceForm = ({
           <Text style={styles.label}>IP Address (Optional)</Text>
           <TextInput
             style={[styles.input, ipAddrError && styles.errorInput]}
-            placeholderTextColor={styles.input.placeholderTextColor}
+            placeholderTextColor={placeholderTextColor}
             value={ipAddr}
             onChangeText={handleIpAddrInput}
             maxLength={40}
@@ -242,7 +250,7 @@ export const DeviceForm = ({
           <TextInput
             style={styles.input}
             inputMode={'numeric'}
-            placeholderTextColor={styles.input.placeholderTextColor}
+            placeholderTextColor={placeholderTextColor}
             value={port}
             onChangeText={handlePortInput}
             maxLength={5}
@@ -251,7 +259,7 @@ export const DeviceForm = ({
           <Text style={styles.label}>Password (Optional)</Text>
           <TextInput
             style={styles.input}
-            placeholderTextColor={styles.input.placeholderTextColor}
+            placeholderTextColor={placeholderTextColor}
             value={passwd}
             onChangeText={setPasswd}
             placeholder="Enter Password"

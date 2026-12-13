@@ -1,17 +1,15 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { AddDeviceScreen } from '../screens/AddDeviceScreen';
-import { DeviceListScreen } from '../screens/DeviceListScreen';
-import { ScanHostsScreen } from '../screens/ScanHostsScreen';
-import { fonts, getColors, Colors } from '../styles/base';
+import { AddDeviceScreen } from '@/screens/AddDeviceScreen';
+import { DeviceListScreen } from '@/screens/DeviceListScreen';
+import { ScanHostsScreen } from '@/screens/ScanHostsScreen';
+import { fonts, useColors, Colors } from '@/styles/base';
 
 const Tab = createBottomTabNavigator();
 
-const useTabNavigatorStyles = () => {
-  const colors: Colors = getColors();
-
-  return StyleSheet.create({
+const useTabNavigatorStyles = (colors: Colors) =>
+  StyleSheet.create({
     tabBar: {
       backgroundColor: colors.background,
     },
@@ -20,17 +18,15 @@ const useTabNavigatorStyles = () => {
       fontSize: fonts.mediumFontSize,
       textAlignVertical: 'center',
     },
-    tabBarActiveTintColor: colors.secondary,
-    tabBarInactiveTintColor: colors.primary,
     tabBarIconStyle: {
       height: 0,
       flex: 0,
     },
   });
-};
 
 export const TabNavigator = () => {
-  const styles = useTabNavigatorStyles();
+  const colors: Colors = useColors();
+  const styles = useTabNavigatorStyles(colors);
 
   return (
     <Tab.Navigator
@@ -38,8 +34,8 @@ export const TabNavigator = () => {
         headerShown: false,
         tabBarStyle: styles.tabBar,
         tabBarLabelStyle: styles.tabBarLabel,
-        tabBarActiveTintColor: styles.tabBarActiveTintColor,
-        tabBarInactiveTintColor: styles.tabBarInactiveTintColor,
+        tabBarActiveTintColor: colors.secondary,
+        tabBarInactiveTintColor: colors.primary,
         tabBarIcon: () => null,
         tabBarIconStyle: styles.tabBarIconStyle, // Not using icons so collapse
       }}

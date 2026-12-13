@@ -1,10 +1,10 @@
 import React from 'react';
 import { View, Text, FlatList, Alert } from 'react-native';
-import { useDeviceContext } from '../contexts/DeviceContext';
-import { CustomButton } from './CustomButton';
-import { dynamicDeviceFlatListStyles } from '../styles/flatList';
-import NativeModule from '../../specs/NativeModule';
-import { DeviceType } from '../types/device';
+import { useDeviceContext } from '@/contexts/DeviceContext';
+import { CustomButton } from '@/components/CustomButton';
+import { useDeviceFlatListStyles } from '@/styles/flatList';
+import { nativeModuleService } from '@/services/nativeModule/nativeModule.service';
+import { DeviceType } from '@/types/device';
 
 interface DeviceFlatListProps {
   setEditingDevice: (device: DeviceType | null) => void;
@@ -12,7 +12,7 @@ interface DeviceFlatListProps {
 
 export const DeviceFlatList = ({ setEditingDevice }: DeviceFlatListProps) => {
   const { devices, deleteDevice } = useDeviceContext(); // Destructure only the necessary functions from useDeviceContext() hook
-  const styles = dynamicDeviceFlatListStyles();
+  const styles = useDeviceFlatListStyles();
 
   const buildMessage = (item: DeviceType) => {
     const fields = [];
@@ -26,7 +26,12 @@ export const DeviceFlatList = ({ setEditingDevice }: DeviceFlatListProps) => {
 
   const wakeButton = (item: DeviceType) => {
     try {
-      NativeModule.SendWOL(item.macAddr, item.ipAddr, item.port, item.passwd);
+      nativeModuleService.sendWakeOnLan({
+        macAddress: item.macAddr,
+        ipAddress: item.ipAddr ?? '',
+        port: item.port ?? '',
+        password: item.passwd,
+      });
     } catch (error) {
       console.error('An error occurred:', error);
     }
