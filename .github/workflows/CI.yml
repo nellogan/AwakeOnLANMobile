@@ -7,6 +7,7 @@ on:
 
 jobs:
   debug-build:
+    environment: ci-approval
     runs-on: ubuntu-latest
 
     steps:
